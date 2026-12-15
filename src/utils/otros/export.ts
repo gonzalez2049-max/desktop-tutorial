@@ -59,7 +59,7 @@ export function exportOtrosPdf(r: OtrosResult, recommendations: string[]): void 
   para('Resumen ejecutivo', r.summary);
   para('Recomendaciones', recommendations);
 
-  doc.save(`${fileBase(r)}_NEX-Report.pdf`);
+  doc.save(`${fileBase(r)}_UBPC-Integra.pdf`);
 }
 
 function wTable(t: OtrosTable): Table {
@@ -90,5 +90,5 @@ export async function exportOtrosWord(r: OtrosResult, recommendations: string[])
   bullets('Recomendaciones', recommendations);
 
   const doc = new Document({ sections: [{ properties: {}, children }] });
-  saveAs(await Packer.toBlob(doc), `${fileBase(r)}_NEX-Report.docx`);
+  saveAs(await Packer.toBlob(doc), `${fileBase(r)}_UBPC-Integra.docx`);
 }

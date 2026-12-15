@@ -13,7 +13,8 @@ import ComparativeView from './components/comparative/ComparativeView';
 import MultiFileChooser from './components/MultiFileChooser';
 import { analyzePeriods, type ComparativePeriod } from './utils/comparative';
 import { mergeWorkbooksByUnit } from './utils/excelParser';
-import NexLogo from './components/NexLogo';
+import BrandLogo from './components/BrandLogo';
+import { BRAND } from './config/brand';
 import Welcome from './components/Welcome';
 import BackBar from './components/BackBar';
 import OtrosInformes from './components/otros/OtrosInformes';
@@ -181,10 +182,10 @@ export default function App() {
       <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/85 shadow-soft backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
           <button type="button" onClick={goHome} className="flex items-center gap-2.5" title="Volver al inicio">
-            <NexLogo size={38} />
+            <BrandLogo size={36} />
             <div className="text-left">
-              <p className="text-lg font-extrabold leading-none text-slate-800">NEX Report</p>
-              <p className="text-xs text-slate-400">Plataforma de Auditorías Clínicas</p>
+              <p className="text-lg font-extrabold leading-none text-nex-800">{BRAND.name}</p>
+              <p className="text-xs text-slate-500">{BRAND.institutionLine}</p>
             </div>
           </button>
           {showStepper && <Stepper steps={STEPS} current={currentStep} />}
@@ -277,8 +278,8 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-white/10 py-6 text-center text-xs text-slate-400">
-        NEX Report · Tus datos se procesan localmente en tu navegador.
+      <footer className="border-t border-slate-200/70 py-6 text-center text-xs text-slate-500">
+        {BRAND.footer} · Tus datos se procesan localmente en tu navegador.
       </footer>
     </div>
   );

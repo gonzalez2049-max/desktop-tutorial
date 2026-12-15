@@ -62,5 +62,5 @@ export function exportAuditExcel(a: AnalysisResult): void {
   });
 
   const blob = rowsToWorkbookBlob(sheets);
-  saveAs(blob, `NEX-Report_Auditoria_${reportTypeLabel(a.config.reportType).replace(/\s+/g, '-')}.xlsx`);
+  saveAs(blob, `UBPC-Integra_Auditoria_${reportTypeLabel(a.config.reportType).replace(/\s+/g, '-')}.xlsx`);
 }

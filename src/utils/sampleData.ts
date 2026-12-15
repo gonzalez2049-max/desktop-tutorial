@@ -1,5 +1,5 @@
 // Datos de ejemplo y plantilla descargable para que cualquier persona pueda
-// probar NEX Report al instante, sin tener que preparar un Excel. Se generan en
+// probar UBPC Integra al instante, sin tener que preparar un Excel. Se generan en
 // el navegador como CSV (compatible con la carga normal).
 
 /** Estructura esperada, en simple, para orientar al usuario. */

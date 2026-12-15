@@ -17,6 +17,8 @@ import {
 } from 'docx';
 import { saveAs } from 'file-saver';
 import type { ActionPlanRow, AnalysisResult, ClinicalCharacterization, ComplianceGroup, DescriptiveVariable, EvolutionPoint, ExecutiveReport, Nt234Summary } from '../types';
+import { BRAND } from '../config/brand';
+import { buildReportMeta } from '../config/reportTemplate';
 import { buildExecutiveReport } from './executiveReport';
 import { analysisTypeLabel, showsEvolution } from '../config/options';
 import { buildReportCharts, buildSurveillanceCharts } from './reportCharts';
@@ -62,7 +64,7 @@ function docFooter(folio: string): Footer {
         border: { top: { style: BorderStyle.SINGLE, size: 4, color: SOFT, space: 6 } },
         spacing: { before: 60 },
         children: [
-          new TextRun({ text: `NEX Report · Documento confidencial de uso interno · Folio ${folio} · Página `, size: 14, color: muted }),
+          new TextRun({ text: `${BRAND.footer} · Documento confidencial de uso interno · Folio ${folio} · Página `, size: 14, color: muted }),
           new TextRun({ children: [PageNumber.CURRENT], size: 14, color: muted }),
           new TextRun({ text: ' de ', size: 14, color: muted }),
           new TextRun({ children: [PageNumber.TOTAL_PAGES], size: 14, color: muted }),
@@ -75,9 +77,9 @@ function docFooter(folio: string): Footer {
 const SOFT = bare(PALETTE.line);
 const softBorder = { style: BorderStyle.SINGLE, size: 4, color: SOFT };
 const cellBorders = { top: softBorder, bottom: softBorder, left: softBorder, right: softBorder };
-// Identidad de documento: verde institucional NEX.
-const FOREST = '0f3d2e';
-const ACCENT = '#0f7a4f';
+// Identidad de documento: verde institucional UBPC Integra (#103D30).
+const FOREST = '103D30';
+const ACCENT = '#1f7a54';
 
 function text(t: string, opts: { bold?: boolean; color?: string; size?: number } = {}): TextRun {
   return new TextRun({ text: t, bold: opts.bold, color: opts.color ? bare(opts.color) : undefined, size: opts.size ?? 20 });
@@ -414,40 +416,45 @@ export async function exportWord(a: AnalysisResult, fileName: string): Promise<v
   const light = trafficLightFor(g.percent, a.config.goal);
 
   const isSurv = Boolean(a.surveillance);
-  const folioPrefix = (program.programName || 'NEX').replace(/[^A-Za-z0-9]/g, '').slice(0, 4).toUpperCase() || 'NEX';
-  const now = new Date();
-  const folio = `${folioPrefix}-${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
-  // Masthead: banda verde con marca + tipo de informe.
+  const meta = buildReportMeta(a, fileName);
+  const folio = meta.folio;
+  // Encabezado institucional: franja verde en dos secciones (unidad/departamento
+  // a la izquierda, tipo de informe a la derecha).
   const masthead = new Table({
     width: { size: 100, type: WidthType.PERCENTAGE },
     borders: { top: { style: BorderStyle.NONE }, bottom: { style: BorderStyle.NONE }, left: { style: BorderStyle.NONE }, right: { style: BorderStyle.NONE }, insideHorizontal: { style: BorderStyle.NONE }, insideVertical: { style: BorderStyle.NONE } },
     rows: [
       new TableRow({
         children: [
-          new TableCell({ shading: { type: ShadingType.CLEAR, fill: FOREST, color: 'auto' }, margins: { top: 120, bottom: 120, left: 160, right: 160 }, children: [new Paragraph({ children: [new TextRun({ text: 'NEX Report', bold: true, color: 'FFFFFF', size: 26 }), new TextRun({ text: '   ·   AUDITORÍAS CLÍNICAS', color: 'A9C8BA', size: 16 })] })] }),
-          new TableCell({ shading: { type: ShadingType.CLEAR, fill: FOREST, color: 'auto' }, margins: { top: 120, bottom: 120, left: 160, right: 160 }, children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun({ text: `INFORME ${isSurv ? 'DE VIGILANCIA' : 'DE AUDITORÍA'}`, color: 'FFFFFF', bold: true, size: 16 })] })] }),
+          new TableCell({
+            width: { size: 68, type: WidthType.PERCENTAGE },
+            shading: { type: ShadingType.CLEAR, fill: FOREST, color: 'auto' },
+            margins: { top: 130, bottom: 130, left: 160, right: 120 },
+            children: [
+              new Paragraph({ children: [new TextRun({ text: meta.headerLeft[0], bold: true, color: 'FFFFFF', size: 24 })] }),
+              new Paragraph({ spacing: { before: 20 }, children: [new TextRun({ text: meta.headerLeft[1], color: 'C8DCD2', size: 15 })] }),
+            ],
+          }),
+          new TableCell({
+            width: { size: 32, type: WidthType.PERCENTAGE },
+            shading: { type: ShadingType.CLEAR, fill: FOREST, color: 'auto' },
+            margins: { top: 130, bottom: 130, left: 120, right: 160 },
+            verticalAlign: 'center',
+            children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun({ text: meta.kindLabel, color: 'FFFFFF', bold: true, size: 20 })] })],
+          }),
         ],
       }),
     ],
   });
   const metaRow = (k: string, v: string) => new TableRow({ children: [
-    new TableCell({ borders: cellBorders, margins: { top: 40, bottom: 40, left: 80, right: 80 }, children: [new Paragraph({ children: [new TextRun({ text: k, color: bare(PALETTE.muted), size: 16 })] })] }),
+    new TableCell({ borders: cellBorders, shading: { type: ShadingType.CLEAR, fill: 'E7F0EC', color: 'auto' }, width: { size: 24, type: WidthType.PERCENTAGE }, margins: { top: 40, bottom: 40, left: 80, right: 80 }, children: [new Paragraph({ children: [new TextRun({ text: k, bold: true, color: FOREST, size: 17 })] })] }),
     new TableCell({ borders: cellBorders, margins: { top: 40, bottom: 40, left: 80, right: 80 }, children: [new Paragraph({ children: [new TextRun({ text: v, bold: true, color: bare(PALETTE.ink), size: 18 })] })] }),
   ] });
-  const metaTable = new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: [
-    metaRow('Institución', program.institutionName || '—'),
-    metaRow('Programa', program.programName || report.meta.reportTypeLabel),
-    metaRow('Unidad', program.unitName || '—'),
-    metaRow('Período', analysisTypeLabel(a.config.analysisType)),
-    metaRow('Emitido', report.meta.generatedAt),
-    metaRow('Meta', `${a.config.goal}%`),
-    metaRow('Folio', folio),
-    metaRow('Archivo', fileName),
-  ] });
+  const metaTable = new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: meta.rows.map((r) => metaRow(r.label, r.value)) });
   const children: (Paragraph | Table)[] = [
     masthead,
-    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 200, after: 60 }, children: [new TextRun({ text: program.programName || report.meta.reportTypeLabel, bold: true, size: 40, color: bare(PALETTE.ink) })] }),
-    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 160 }, children: [new TextRun({ text: program.executiveBaseText.split('.').slice(0, 1).join('.') + '.', color: bare(PALETTE.muted), size: 20 })] }),
+    new Paragraph({ spacing: { before: 200, after: 60 }, children: [new TextRun({ text: meta.title, bold: true, size: 40, color: bare(PALETTE.ink) })] }),
+    ...(meta.description ? [new Paragraph({ spacing: { after: 160 }, children: [new TextRun({ text: meta.description, color: bare(PALETTE.muted), size: 20 })] })] : []),
     metaTable,
     new Paragraph({ spacing: { after: 160 }, children: [] }),
   ];
@@ -467,9 +474,9 @@ export async function exportWord(a: AnalysisResult, fileName: string): Promise<v
     );
     const docV = new Document({
       styles: { default: { document: { run: { font: 'Calibri', color: bare(PALETTE.ink) } } } },
-      sections: [{ properties: { page: { margin: { top: 720, bottom: 720, left: 900, right: 900 } } }, footers: { default: docFooter(folio) }, children }],
+      sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 850, bottom: 850, left: 900, right: 900 } } }, footers: { default: docFooter(folio) }, children }],
     });
-    saveAs(await Packer.toBlob(docV), fileName.replace(/\.[^.]+$/, '') + '_NEX-Report.docx');
+    saveAs(await Packer.toBlob(docV), `${meta.fileBase}_UBPC-Integra.docx`);
     return;
   }
 
@@ -619,9 +626,9 @@ export async function exportWord(a: AnalysisResult, fileName: string): Promise<v
 
   const doc = new Document({
     styles: { default: { document: { run: { font: 'Calibri', color: bare(PALETTE.ink) } } } },
-    sections: [{ properties: { page: { margin: { top: 720, bottom: 720, left: 900, right: 900 } } }, footers: { default: docFooter(folio) }, children }],
+    sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 850, bottom: 850, left: 900, right: 900 } } }, footers: { default: docFooter(folio) }, children }],
   });
 
   const blob = await Packer.toBlob(doc);
-  saveAs(blob, fileName.replace(/\.[^.]+$/, '') + '_NEX-Report.docx');
+  saveAs(blob, `${meta.fileBase}_UBPC-Integra.docx`);
 }
