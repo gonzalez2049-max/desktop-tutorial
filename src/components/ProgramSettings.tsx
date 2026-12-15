@@ -39,6 +39,7 @@ export default function ProgramSettings({ reportType, onBack }: ProgramSettingsP
     programName: initial.programName,
     institutionName: initial.institutionName,
     unitName: initial.unitName,
+    responsibleName: initial.responsibleName ?? '',
     logo: initial.logo,
     goal: initial.goal,
     traffic: { ...initial.traffic },
@@ -92,6 +93,7 @@ export default function ProgramSettings({ reportType, onBack }: ProgramSettingsP
       programName: d.programName,
       institutionName: d.institutionName,
       unitName: d.unitName,
+      responsibleName: d.responsibleName ?? '',
       logo: d.logo,
       goal: d.goal,
       traffic: { ...d.traffic },
@@ -158,6 +160,11 @@ export default function ProgramSettings({ reportType, onBack }: ProgramSettingsP
           <div>
             <label className={label}>Nombre de la unidad</label>
             <input className={input} value={form.unitName} onChange={(e) => set('unitName', e.target.value)} />
+          </div>
+          <div>
+            <label className={label}>Responsable</label>
+            <input className={input} value={form.responsibleName ?? ''} placeholder="Nombre del responsable (opcional)" onChange={(e) => set('responsibleName', e.target.value)} />
+            <p className="mt-1 text-xs text-slate-400">Aparece en la tabla de identificación de los informes. Si se deja vacío, se omite.</p>
           </div>
           <div>
             <label className={label}>Logo institucional (emoji o imagen)</label>
