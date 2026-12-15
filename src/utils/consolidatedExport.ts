@@ -18,6 +18,7 @@ import {
 } from 'docx';
 import { saveAs } from 'file-saver';
 import { PALETTE, hexToRgb } from './palette';
+import { BRAND } from '../config/brand';
 import {
   complianceGaps,
   criticalAlerts,
@@ -30,7 +31,7 @@ import {
 const dec = (n: number | null) => (n === null ? 's/d' : String(n).replace('.', ','));
 const pct = (n: number | null) => (n === null ? 's/d' : `${dec(n)}%`);
 
-const BLUE = hexToRgb('#0f3d2e');
+const BLUE = hexToRgb('#103D30');
 const INK = hexToRgb(PALETTE.ink);
 const MUTED = hexToRgb(PALETTE.muted);
 
@@ -64,7 +65,7 @@ export function exportConsolidatedPdf(mods: DashModule[], exec: DashExecutive, s
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9);
   doc.setTextColor(...MUTED);
-  doc.text(`NEX Report · Informe institucional · Generado el ${exec.generatedAt}`, margin, y);
+  doc.text(`${BRAND.name} · Informe institucional · Generado el ${exec.generatedAt}`, margin, y);
   y += 10;
   doc.setDrawColor(...hexToRgb(PALETTE.line));
   doc.line(margin, y, pageW - margin, y);
@@ -174,7 +175,7 @@ export function exportConsolidatedPdf(mods: DashModule[], exec: DashExecutive, s
   addPara('Prácticas', exec.practicasText);
   addPara('Recomendaciones priorizadas', exec.recommendations.map((r) => `• ${r}`).join('\n'));
 
-  doc.save('Dashboard-Consolidado-IAAS_NEX-Report.pdf');
+  doc.save('Dashboard-Consolidado-IAAS_UBPC-Integra.pdf');
 }
 
 // ---------------------------------------------------------------------------
@@ -184,7 +185,7 @@ export function exportConsolidatedPdf(mods: DashModule[], exec: DashExecutive, s
 function wTable(head: string[], rows: string[][]): Table {
   const headerRow = new TableRow({
     tableHeader: true,
-    children: head.map((h) => new TableCell({ shading: { fill: '0f3d2e' }, children: [new Paragraph({ children: [new TextRun({ text: h, bold: true, color: 'FFFFFF', size: 18 })] })] })),
+    children: head.map((h) => new TableCell({ shading: { fill: '103D30' }, children: [new Paragraph({ children: [new TextRun({ text: h, bold: true, color: 'FFFFFF', size: 18 })] })] })),
   });
   const bodyRows = rows.map((r) => new TableRow({ children: r.map((c) => new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: c, size: 18 })] })] })) }));
   return new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: [headerRow, ...bodyRows] });
@@ -192,11 +193,11 @@ function wTable(head: string[], rows: string[][]): Table {
 
 export async function exportConsolidatedWord(mods: DashModule[], exec: DashExecutive, summary: InstitutionalSummary): Promise<void> {
   const children: (Paragraph | Table)[] = [];
-  const heading = (text: string) => new Paragraph({ heading: HeadingLevel.HEADING_2, spacing: { before: 260, after: 120 }, children: [new TextRun({ text, bold: true, color: '0f3d2e' })] });
+  const heading = (text: string) => new Paragraph({ heading: HeadingLevel.HEADING_2, spacing: { before: 260, after: 120 }, children: [new TextRun({ text, bold: true, color: '103D30' })] });
   const para = (text: string, opts: { bold?: boolean; italics?: boolean } = {}) => new Paragraph({ spacing: { after: 100 }, children: [new TextRun({ text, size: 20, ...opts })] });
 
-  children.push(new Paragraph({ alignment: AlignmentType.LEFT, children: [new TextRun({ text: 'Dashboard Consolidado IAAS', bold: true, size: 32, color: '0f3d2e' })] }));
-  children.push(new Paragraph({ spacing: { after: 160 }, children: [new TextRun({ text: `NEX Report · Informe institucional · Generado el ${exec.generatedAt}`, size: 18, color: PALETTE.muted.replace('#', '') })] }));
+  children.push(new Paragraph({ alignment: AlignmentType.LEFT, children: [new TextRun({ text: 'Dashboard Consolidado IAAS', bold: true, size: 32, color: '103D30' })] }));
+  children.push(new Paragraph({ spacing: { after: 160 }, children: [new TextRun({ text: `${BRAND.name} · Informe institucional · Generado el ${exec.generatedAt}`, size: 18, color: PALETTE.muted.replace('#', '') })] }));
 
   children.push(heading('Resumen institucional'));
   children.push(wTable(
@@ -231,5 +232,5 @@ export async function exportConsolidatedWord(mods: DashModule[], exec: DashExecu
 
   const doc = new Document({ sections: [{ properties: {}, children }] });
   const blob = await Packer.toBlob(doc);
-  saveAs(blob, 'Dashboard-Consolidado-IAAS_NEX-Report.docx');
+  saveAs(blob, 'Dashboard-Consolidado-IAAS_UBPC-Integra.docx');
 }

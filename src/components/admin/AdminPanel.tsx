@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import type { ReportType } from '../../types';
+import { BRAND } from '../../config/brand';
 import { buildShareLink, logout as adminLogout, resetModuleOverrides, resolveModules, saveModuleOverride } from '../../utils/adminConfig';
 import { getProgramConfig, saveProgramConfig } from '../../utils/programConfig';
 import ProgramSettings from '../ProgramSettings';
@@ -129,7 +130,7 @@ export default function AdminPanel({ onExit, onLogout }: Props) {
 
           <section className="card p-5">
             <h2 className="text-sm font-bold text-slate-800">Compartir acceso a otros</h2>
-            <p className="mb-3 text-xs text-slate-400">Genera un enlace que abre NEX Report mostrando <strong>solo los módulos que elijas</strong>. Ideal para dar acceso a una persona a un módulo específico, no a todos.</p>
+            <p className="mb-3 text-xs text-slate-400">Genera un enlace que abre {BRAND.name} mostrando <strong>solo los módulos que elijas</strong>. Ideal para dar acceso a una persona a un módulo específico, no a todos.</p>
             <div className="flex flex-wrap gap-2">
               {mods.map((m) => {
                 const on = share.includes(m.value);

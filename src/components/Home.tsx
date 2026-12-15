@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import NexLogo from './NexLogo';
+import BrandLogo from './BrandLogo';
+import { BRAND } from '../config/brand';
 import ModuleIcon from './ModuleIcon';
 import HeroPanel from './HeroPanel';
 import { isAdmin, scopedModules, visibleModules } from '../utils/adminConfig';
@@ -37,10 +38,10 @@ export default function Home({ onSelect, onAdmin }: HomeProps) {
       <HeroPanel className="mb-8">
         <div className="flex flex-col items-center">
           <div className="mb-3 flex items-center gap-3">
-            <NexLogo size={44} />
+            <BrandLogo size={46} onCard />
             <div className="text-left">
-              <h1 className="text-2xl font-black leading-none tracking-tight text-white sm:text-3xl">NEX Report</h1>
-              <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.18em] text-aqua-300">Plataforma de Auditorías Clínicas</p>
+              <h1 className="text-2xl font-black leading-none tracking-tight text-white sm:text-3xl">{BRAND.name}</h1>
+              <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.18em] text-aqua-300">{BRAND.institutionLine}</p>
             </div>
           </div>
           <p className="max-w-md text-sm leading-relaxed text-emerald-50/80">
@@ -66,7 +67,7 @@ export default function Home({ onSelect, onAdmin }: HomeProps) {
         <div className="grid gap-3 sm:grid-cols-3">
           {[
             { n: '1', icon: '📤', title: 'Sube tu Excel', desc: 'Elige el programa y carga tu planilla, o prueba con datos de ejemplo.' },
-            { n: '2', icon: '🔎', title: 'Revisa la lectura', desc: 'NEX reconoce tus columnas y te explica qué se va a medir. Ajusta si algo no calza.' },
+            { n: '2', icon: '🔎', title: 'Revisa la lectura', desc: 'El sistema reconoce tus columnas y te explica qué se va a medir. Ajusta si algo no calza.' },
             { n: '3', icon: '📄', title: 'Descarga el informe', desc: 'Obtén tu reporte con semáforo y gráficos, listo en Word y PDF.' },
           ].map((s) => (
             <div key={s.n} className="relative rounded-2xl border border-white/10 bg-white/[0.06] p-4 backdrop-blur-sm">
@@ -96,7 +97,7 @@ export default function Home({ onSelect, onAdmin }: HomeProps) {
               ].join(' ')}
             >
               {/* Filete de acento superior que aparece al pasar el cursor. */}
-              {operativo && <span aria-hidden className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-gradient-to-r from-nex-500 to-fuchsia-500 transition-transform duration-200 group-hover:scale-x-100" />}
+              {operativo && <span aria-hidden className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-gradient-to-r from-nex-600 to-aqua-400 transition-transform duration-200 group-hover:scale-x-100" />}
               <div className="flex items-start justify-between gap-3">
                 <span className={['flex h-14 w-14 items-center justify-center rounded-2xl ring-1 transition', operativo ? 'bg-nex-50 ring-nex-100 group-hover:bg-nex-100' : 'bg-white/10 ring-white/10'].join(' ')}>
                   <ModuleIcon icon={m.icon} size={30} className={operativo ? '' : 'opacity-50 grayscale'} />

@@ -63,7 +63,7 @@ const input =
  * completa sin tocar código (nombre, tipo de análisis, meta, indicadores,
  * variables, numerador/denominador, fórmula, filtros, KPIs, gráficos, tablas,
  * resumen ejecutivo, recomendaciones automáticas y plantilla Word/PDF). Cada
- * auditoría queda independiente y se ejecuta sobre el mismo motor de NEX Report.
+ * auditoría queda independiente y se ejecuta sobre el mismo motor de UBPC Integra.
  */
 export default function AuditBuilder({ initial, isNew, existingIds, onSave, onCancel }: AuditBuilderProps) {
   const [form, setForm] = useState<AuditVariant>(() => ({
@@ -125,7 +125,7 @@ export default function AuditBuilder({ initial, isNew, existingIds, onSave, onCa
           <h2 className="text-2xl font-bold text-slate-800">🧩 Asistente de Configuración de Auditorías</h2>
           <p className="mt-1 text-sm text-slate-500">
             {isNew ? 'Nueva auditoría' : `Editando: ${initial.name}`} · defina la auditoría sin tocar código. Se ejecutará sobre el
-            mismo motor de NEX Report.
+            mismo motor de UBPC Integra.
           </p>
         </div>
         <button className="btn-ghost shrink-0" onClick={onCancel}>

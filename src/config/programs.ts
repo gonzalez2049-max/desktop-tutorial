@@ -22,6 +22,8 @@ export interface ProgramConfigEditable {
   institutionName: string;
   /** Nombre de la unidad (etiqueta por defecto). */
   unitName: string;
+  /** Responsable registrado del programa (opcional; se omite si está vacío). */
+  responsibleName?: string;
   /** Logo institucional (emoji o data URI). */
   logo: string;
   /** Meta institucional de cumplimiento (%). */
@@ -232,7 +234,7 @@ function stubProgram(reportType: ReportType, programName: string): ProgramConfig
   return {
     reportType,
     programName,
-    institutionName: 'Institución de Salud',
+    institutionName: 'Hospital de Urgencia Asistencia Pública',
     unitName: 'Unidad clínica',
     logo: '🏥',
     goal: 90,
@@ -280,7 +282,7 @@ export const DEFAULT_PROGRAMS: Record<ReportType, ProgramConfig> = {
   NT234_LPP: {
     reportType: 'NT234_LPP',
     programName: 'NT 234 / LPP',
-    institutionName: 'Institución de Salud',
+    institutionName: 'Hospital de Urgencia Asistencia Pública',
     unitName: 'Unidad clínica',
     logo: '🛏️',
     goal: 90,
@@ -295,7 +297,7 @@ export const DEFAULT_PROGRAMS: Record<ReportType, ProgramConfig> = {
   LPP_RNAO: {
     reportType: 'LPP_RNAO',
     programName: 'LPP – Guía RNAO',
-    institutionName: 'Institución de Salud',
+    institutionName: 'Hospital de Urgencia Asistencia Pública',
     unitName: 'Unidad clínica',
     logo: '🩹',
     goal: 90,

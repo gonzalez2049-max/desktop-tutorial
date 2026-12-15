@@ -1,4 +1,4 @@
-// Paleta institucional de NEX Report, compartida por las exportaciones PDF y Word.
+// Paleta institucional de UBPC Integra, compartida por las exportaciones PDF y Word.
 
 export const PALETTE = {
   green: '#66BB6A', // cumplimiento

@@ -34,7 +34,7 @@ const ROLE_ORDER: ColumnRole[] = ['cumplimiento', 'descriptivo', 'unidad', 'turn
 /**
  * Guía didáctica por rol: qué medida se calcula y cómo leer el resultado.
  * Pensada para quien no domina la estadística: le dice, en simple, qué hará
- * NEX con esa columna cuando genere el informe.
+ * el sistema con esa columna cuando genere el informe.
  */
 const ROLE_GUIDE: Record<ColumnRole, { icon: string; title: string; desc: string }> = {
   cumplimiento: {

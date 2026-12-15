@@ -1,4 +1,4 @@
-// Modelo de datos de NEX Report (primera versión funcional).
+// Modelo de datos de UBPC Integra (primera versión funcional).
 
 /** Tipos de informe que ofrece el asistente. */
 export type ReportType =

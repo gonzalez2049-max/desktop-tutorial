@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { hasPasscode, login, setPasscode } from '../../utils/adminConfig';
-import NexLogo from '../NexLogo';
+import BrandLogo from '../BrandLogo';
+import { BRAND } from '../../config/brand';
 
 interface Props {
   onEnter: () => void;
@@ -33,9 +34,9 @@ export default function AdminGate({ onEnter, onCancel }: Props) {
     <div className="flex min-h-screen items-center justify-center bg-slate-50 px-6">
       <div className="w-full max-w-sm">
         <div className="mb-6 flex flex-col items-center gap-2 text-center">
-          <NexLogo size={54} />
+          <BrandLogo size={52} />
           <h1 className="text-xl font-black text-slate-800">Perfil de administrador</h1>
-          <p className="text-sm text-slate-500">{existing ? 'Ingresa tu clave para administrar NEX Report.' : 'Crea una clave para proteger la administración.'}</p>
+          <p className="text-sm text-slate-500">{existing ? `Ingresa tu clave para administrar ${BRAND.name}.` : 'Crea una clave para proteger la administración.'}</p>
         </div>
 
         <div className="card space-y-3 p-5">

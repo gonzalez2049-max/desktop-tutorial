@@ -9,7 +9,7 @@
   }
   /* Accesibilidad: foco visible solo al navegar con teclado (no con el mouse). */
   :focus-visible {
-    outline: 2px solid #7458f0;
+    outline: 2px solid #1f7a54;
     outline-offset: 2px;
     border-radius: 6px;
   }
@@ -24,30 +24,25 @@
   }
   body {
     @apply font-sans text-slate-800;
-    /* Lienzo "Aurora" claro para las pantallas de trabajo (legible para datos y
-       tablas): malla suave de índigo, fucsia y cian sobre blanco frío. */
-    background-color: #eef0fb;
+    /* Lienzo institucional limpio: blanco cálido con un lavado verde muy sutil,
+       legible para datos y tablas, sin sobrecargar. */
+    background-color: #f4f7f5;
     background-image:
-      radial-gradient(45rem 45rem at 88% -6%, rgba(217, 70, 239, 0.16), transparent 60%),
-      radial-gradient(42rem 42rem at 108% 40%, rgba(34, 211, 238, 0.14), transparent 55%),
-      radial-gradient(50rem 50rem at -8% 2%, rgba(99, 62, 224, 0.18), transparent 55%),
-      linear-gradient(180deg, #f2f2fd 0%, #eaecfb 100%);
+      radial-gradient(48rem 48rem at 100% -8%, rgba(16, 61, 48, 0.06), transparent 60%),
+      radial-gradient(42rem 42rem at -8% 4%, rgba(31, 122, 84, 0.05), transparent 55%),
+      linear-gradient(180deg, #f6f9f7 0%, #eef3f0 100%);
     background-attachment: fixed;
   }
-  /* Capa de fondo "Aurora Nocturna": casi negro con auroras que brillan.
-     La usan las pantallas de portada para un look premium sin afectar la
-     legibilidad de las pantallas de trabajo. */
+  /* Fondo institucional profundo (verde HUAP) para los paneles de portada. */
   .aurora-night {
     position: fixed;
     inset: 0;
     z-index: -10;
-    background-color: #070713;
+    background-color: #0c2e24;
     background-image:
-      radial-gradient(46rem 46rem at 86% -6%, rgba(217, 70, 239, 0.32), transparent 60%),
-      radial-gradient(42rem 42rem at 112% 44%, rgba(34, 211, 238, 0.22), transparent 55%),
-      radial-gradient(52rem 52rem at -10% 2%, rgba(99, 62, 224, 0.36), transparent 55%),
-      radial-gradient(38rem 38rem at 42% 112%, rgba(219, 39, 119, 0.20), transparent 55%),
-      linear-gradient(180deg, #0a0a1e 0%, #070711 100%);
+      radial-gradient(48rem 48rem at 86% -8%, rgba(31, 122, 84, 0.35), transparent 60%),
+      radial-gradient(44rem 44rem at -10% 4%, rgba(16, 61, 48, 0.55), transparent 55%),
+      linear-gradient(180deg, #103D30 0%, #0c2e24 100%);
   }
 }
 
@@ -64,14 +59,14 @@
   }
   .btn-primary {
     @apply btn text-white shadow-sm;
-    background-image: linear-gradient(135deg, #7458f0 0%, #a21caf 100%);
+    background-image: linear-gradient(135deg, #1f7a54 0%, #103D30 100%);
   }
   .btn-primary:hover {
-    background-image: linear-gradient(135deg, #6845e6 0%, #8f188f 100%);
+    background-image: linear-gradient(135deg, #1b6b49 0%, #0c2e24 100%);
   }
-  /* Degradado "Aurora" (índigo → violeta → fucsia) para los paneles hero. */
+  /* Degradado institucional (verde HUAP) para los paneles hero. */
   .hero-gradient {
-    background-image: linear-gradient(120deg, #3b2d9e 0%, #5f3fe0 28%, #8b1fb5 58%, #c31d84 82%, #db2777 100%);
+    background-image: linear-gradient(120deg, #0c2e24 0%, #103D30 40%, #1f5540 72%, #1f7a54 100%);
   }
   .btn-ghost {
     @apply btn bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 hover:border-slate-300;

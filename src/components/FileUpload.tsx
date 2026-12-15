@@ -96,7 +96,7 @@ export default function FileUpload({ onParsed, onParsedMany, reportType, auditId
 
   const [showHelp, setShowHelp] = useState(false);
 
-  const runExample = () => handleFile(csvToFile(exampleCsv(), 'ejemplo-nex-report.csv'));
+  const runExample = () => handleFile(csvToFile(exampleCsv(), 'ejemplo-ubpc-integra.csv'));
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -183,7 +183,7 @@ export default function FileUpload({ onParsed, onParsedMany, reportType, auditId
             <button type="button" onClick={() => { setError(null); runExample(); }} className="rounded-lg border border-nex-200 bg-white px-3 py-1.5 text-xs font-semibold text-nex-700 hover:bg-nex-50">
               ✨ Probar con datos de ejemplo
             </button>
-            <button type="button" onClick={() => downloadCsv(templateCsv(), 'plantilla-nex-report.csv')} className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+            <button type="button" onClick={() => downloadCsv(templateCsv(), 'plantilla-ubpc-integra.csv')} className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">
               📥 Descargar plantilla
             </button>
           </div>
@@ -197,7 +197,7 @@ export default function FileUpload({ onParsed, onParsedMany, reportType, auditId
             <span>📋</span> ¿Qué necesito subir?
             <span className={`text-xs text-slate-400 transition ${showHelp ? 'rotate-180' : ''}`}>▾</span>
           </button>
-          <button type="button" onClick={() => downloadCsv(templateCsv(), 'plantilla-nex-report.csv')} className="shrink-0 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:border-nex-300 hover:text-nex-700">
+          <button type="button" onClick={() => downloadCsv(templateCsv(), 'plantilla-ubpc-integra.csv')} className="shrink-0 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:border-nex-300 hover:text-nex-700">
             📥 Descargar plantilla
           </button>
         </div>

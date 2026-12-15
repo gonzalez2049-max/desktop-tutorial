@@ -8,6 +8,8 @@ import { resolveProgramConfig } from './programConfig';
 import type { ProgramConfig } from '../config/programs';
 import { summaryKpis } from './reportModel';
 import { complianceHex, hexToRgb, trafficHex, trafficLightFor, type TrafficColors } from './palette';
+import { BRAND } from '../config/brand';
+import { buildReportMeta, type ReportMeta } from '../config/reportTemplate';
 
 interface Ctx {
   doc: jsPDF;
@@ -18,16 +20,17 @@ interface Ctx {
   colors: TrafficColors;
   program: ProgramConfig;
   folio: string;
+  meta: ReportMeta;
 }
 
-// Identidad de documento: verde institucional NEX (masthead + acentos).
-const FOREST = hexToRgb('#0f3d2e');
-const ACCENT = hexToRgb('#0f7a4f');
-const TINT = hexToRgb('#e9f3ec');
+// Identidad de documento: verde institucional UBPC Integra (#103D30).
+const FOREST = hexToRgb('#103D30');
+const ACCENT = hexToRgb('#1f7a54');
+const TINT = hexToRgb('#e7f0ec');
 const INK = hexToRgb('#14211c');
-const MUTED = hexToRgb('#63736b');
+const MUTED = hexToRgb('#5b6b63');
 const FAINT = hexToRgb('#8a988f');
-const LINE = hexToRgb('#dbe4de');
+const LINE = hexToRgb('#d8e3dc');
 const WHITE: [number, number, number] = [255, 255, 255];
 
 /** Asegura espacio vertical; añade página si hace falta. */
@@ -53,92 +56,79 @@ function tableTheme(extra?: Record<string, unknown>) {
   };
 }
 
-/** Masthead institucional (franja verde a todo el ancho, solo en la página 1). */
-function drawMasthead(ctx: Ctx, report: ExecutiveReport): void {
-  const { doc, pageW, margin, program } = ctx;
-  const h = 48;
+/** Encabezado institucional (franja verde a todo el ancho, solo en la página 1). */
+function drawMasthead(ctx: Ctx): void {
+  const { doc, pageW, margin, meta } = ctx;
+  const h = 56;
   doc.setFillColor(...FOREST);
   doc.rect(0, 0, pageW, h, 'F');
-  // Marca
-  doc.setFillColor(...hexToRgb('#57d38b'));
-  doc.circle(margin + 7, 24, 8.5, 'F');
+  // Sección izquierda: Unidad + Departamento.
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(9);
-  doc.setTextColor(...FOREST);
-  doc.text('N', margin + 4.4, 27.4);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(13);
-  doc.setTextColor(234, 243, 238);
-  doc.text('NEX Report', margin + 22, 22);
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(7.5);
-  doc.setTextColor(169, 200, 186);
-  doc.text('AUDITORÍAS CLÍNICAS', margin + 22, 33);
-  // Tipo de informe (derecha)
-  doc.setFontSize(7.5);
-  doc.setTextColor(169, 200, 186);
-  doc.text('INFORME DE AUDITORÍA', pageW - margin, 20, { align: 'right' });
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(9.5);
+  doc.setFontSize(11.5);
   doc.setTextColor(...WHITE);
-  doc.text((program.programName || report.meta.reportTypeLabel).toUpperCase(), pageW - margin, 33, { align: 'right' });
-  ctx.y = h + 26;
+  doc.text(meta.headerLeft[0], margin, 24);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+  doc.setTextColor(200, 220, 210);
+  doc.text(doc.splitTextToSize(meta.headerLeft[1], pageW * 0.55), margin, 37);
+  // Sección derecha: tipo de informe (cambia automáticamente).
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(12);
+  doc.setTextColor(...WHITE);
+  doc.text(meta.kindLabel, pageW - margin, 32, { align: 'right' });
+  ctx.y = h + 24;
 }
 
-/** Bloque de título + ficha (dos columnas) bajo el masthead. */
-function drawTitleBlock(ctx: Ctx, report: ExecutiveReport, fileName: string, a: AnalysisResult): void {
-  const { doc, pageW, margin, program } = ctx;
-  const metaW = 176;
-  const titleW = pageW - margin * 2 - metaW - 20;
-  // Título (serif) + subtítulo
+/** Bloque de título + descripción + tabla de identificación bajo el encabezado. */
+function drawTitleBlock(ctx: Ctx): void {
+  const { doc, pageW, margin, meta } = ctx;
+  const width = pageW - margin * 2;
+  // Título
   doc.setFont('times', 'bold');
   doc.setFontSize(20);
   doc.setTextColor(...INK);
-  const titleLines = doc.splitTextToSize(report.title.replace(/^Resumen ejecutivo (de |del )?/i, '') || program.programName, titleW);
-  const title = program.programName && program.programName.length > 3 ? program.programName : report.meta.reportTypeLabel;
-  const headline = doc.splitTextToSize(title, titleW);
-  doc.text(headline, margin, ctx.y);
-  let leftY = ctx.y + headline.length * 20 + 4;
-  void titleLines;
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(9);
-  doc.setTextColor(...MUTED);
-  const sub = doc.splitTextToSize(program.executiveBaseText.split('.').slice(0, 1).join('.') + '.', titleW);
-  doc.text(sub.slice(0, 3), margin, leftY);
-  leftY += Math.min(sub.length, 3) * 11;
-
-  // Ficha (derecha)
-  const mx = pageW - margin - metaW;
-  doc.setDrawColor(...LINE);
-  doc.setLineWidth(0.6);
-  doc.line(mx - 12, ctx.y - 8, mx - 12, ctx.y + 74);
-  const meta: [string, string][] = [
-    ['INSTITUCIÓN', program.institutionName || '—'],
-    ['UNIDAD', program.unitName || '—'],
-    ['PERÍODO', analysisTypeLabel(a.config.analysisType)],
-    ['EMITIDO', report.meta.generatedAt],
-    ['META', `${a.config.goal}%`],
-    ['FOLIO', ctx.folio],
-  ];
-  let my = ctx.y - 1;
-  meta.forEach(([k, v]) => {
+  const titleLines = doc.splitTextToSize(meta.title, width);
+  doc.text(titleLines, margin, ctx.y);
+  ctx.y += titleLines.length * 21 + 2;
+  // Descripción
+  if (meta.description) {
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(7);
-    doc.setTextColor(...FAINT);
-    doc.text(k, mx, my);
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(9);
-    doc.setTextColor(...INK);
-    doc.text(v, pageW - margin, my, { align: 'right' });
-    my += 12.5;
+    doc.setFontSize(9.5);
+    doc.setTextColor(...MUTED);
+    const desc = doc.splitTextToSize(meta.description, width);
+    doc.text(desc.slice(0, 3), margin, ctx.y);
+    ctx.y += Math.min(desc.length, 3) * 12 + 8;
+  }
+  // Tabla de identificación (dos columnas: Campo | Información).
+  const half = Math.ceil(meta.rows.length / 2);
+  const left = meta.rows.slice(0, half);
+  const right = meta.rows.slice(half);
+  const toBody = (rows: typeof meta.rows) => rows.map((r) => [r.label, r.value]);
+  autoTable(doc, {
+    startY: ctx.y,
+    body: toBody(left),
+    theme: 'grid',
+    styles: { fontSize: 8.5, cellPadding: 4, lineColor: LINE, lineWidth: 0.5, textColor: INK },
+    columnStyles: { 0: { fillColor: TINT, textColor: FOREST, fontStyle: 'bold', cellWidth: (width / 2 - 6) * 0.42 }, 1: { fontStyle: 'bold' } },
+    margin: { left: margin },
+    tableWidth: width / 2 - 6,
   });
-  void fileName;
-  ctx.y = Math.max(leftY, my) + 6;
-  // Regla gruesa
+  const leftEnd = lastTableY(doc);
+  autoTable(doc, {
+    startY: ctx.y,
+    body: toBody(right),
+    theme: 'grid',
+    styles: { fontSize: 8.5, cellPadding: 4, lineColor: LINE, lineWidth: 0.5, textColor: INK },
+    columnStyles: { 0: { fillColor: TINT, textColor: FOREST, fontStyle: 'bold', cellWidth: (width / 2 - 6) * 0.42 }, 1: { fontStyle: 'bold' } },
+    margin: { left: margin + width / 2 + 6 },
+    tableWidth: width / 2 - 6,
+  });
+  ctx.y = Math.max(leftEnd, lastTableY(doc)) + 14;
+  // Regla gruesa de separación bajo la identificación.
   doc.setDrawColor(...FOREST);
   doc.setLineWidth(1.6);
   doc.line(margin, ctx.y, pageW - margin, ctx.y);
-  ctx.y += 20;
+  ctx.y += 18;
 }
 
 /** Franja de resumen: conclusión + % grande + barra frente a la meta (cumplimiento). */
@@ -587,16 +577,9 @@ function drawFooters(ctx: Ctx): void {
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(7.5);
     doc.setTextColor(...FAINT);
-    doc.text('NEX Report · Documento confidencial de uso interno', margin, pageH - 18);
+    doc.text(`${BRAND.footer} · Documento confidencial de uso interno`, margin, pageH - 18);
     doc.text(`Folio ${folio} · Página ${i} de ${pages}`, pageW - margin, pageH - 18, { align: 'right' });
   }
-}
-
-/** Genera un folio corto y estable a partir del programa y la fecha. */
-function makeFolio(program: ProgramConfig): string {
-  const prefix = (program.programName || 'NEX').replace(/[^A-Za-z0-9]/g, '').slice(0, 4).toUpperCase() || 'NEX';
-  const d = new Date();
-  return `${prefix}-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
 }
 
 /** Construye el documento PDF del informe (sin guardarlo). */
@@ -604,11 +587,12 @@ function buildPdfDoc(a: AnalysisResult, fileName: string): jsPDF {
   sectionNo = 0;
   const report = buildExecutiveReport(a);
   const program = resolveProgramConfig(a.config);
-  const doc = new jsPDF({ unit: 'pt', format: 'letter' });
-  const ctx: Ctx = { doc, pageW: doc.internal.pageSize.getWidth(), pageH: doc.internal.pageSize.getHeight(), margin: 44, y: 0, colors: program.traffic, program, folio: makeFolio(program) };
+  const meta = buildReportMeta(a, fileName);
+  const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+  const ctx: Ctx = { doc, pageW: doc.internal.pageSize.getWidth(), pageH: doc.internal.pageSize.getHeight(), margin: 44, y: 0, colors: program.traffic, program, folio: meta.folio, meta };
 
-  drawMasthead(ctx, report);
-  drawTitleBlock(ctx, report, fileName, a);
+  drawMasthead(ctx);
+  drawTitleBlock(ctx);
 
   // Vigilancia epidemiológica: sección propia de tasas (sin semáforo/cumplimiento).
   if (a.surveillance) {
@@ -682,7 +666,8 @@ function buildPdfDoc(a: AnalysisResult, fileName: string): jsPDF {
 
 /** Genera y descarga el informe ejecutivo en PDF con diseño institucional. */
 export function exportPdf(a: AnalysisResult, fileName: string): void {
-  buildPdfDoc(a, fileName).save(fileName.replace(/\.[^.]+$/, '') + '_NEX-Report.pdf');
+  const meta = buildReportMeta(a, fileName);
+  buildPdfDoc(a, fileName).save(`${meta.fileBase}_UBPC-Integra.pdf`);
 }
 
 /** URL de blob del PDF para la vista previa en pantalla (liberar con URL.revokeObjectURL). */
